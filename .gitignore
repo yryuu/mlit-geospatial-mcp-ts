@@ -1,0 +1,6 @@
+node_modules/s
+build/
+.env
+# Test scripts
+node_modules
+test/
