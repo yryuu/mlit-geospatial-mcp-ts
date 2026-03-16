@@ -6,6 +6,7 @@ import { TOOLS, API_SPECS } from "./tools/index";
 import { spatialIdFromWgs84, asString } from "./utils/space_id_calculaton";
 import { buildPayload } from "./utils/payload";
 import { handleRequest } from "./request_processor/handler";
+import { getLatlon } from "./utils/geocoder";
 
 const server = new Server({
     name: "mlit-geospatial-mcp-ts",
@@ -48,6 +49,33 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 {
                     type: "text",
                     text: JSON.stringify(result, null, 2)
+                }
+            ]
+        };
+    }
+
+    if (name === "geocode_address") {
+        const address = String(args.address || "");
+        if (!address) {
+            return {
+                content: [{ type: "text", text: JSON.stringify({ error: "Address is required" }) }],
+                isError: true
+            };
+        }
+
+        const [lon, lat] = await getLatlon(address);
+        if (lon === null || lat === null) {
+            return {
+                content: [{ type: "text", text: JSON.stringify({ error: "Could not geocode the provided address." }) }],
+                isError: true
+            };
+        }
+
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: JSON.stringify({ address, lat, lon }, null, 2)
                 }
             ]
         };

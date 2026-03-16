@@ -185,6 +185,29 @@ const toolsJson = [
       "target_api": null,
       "allowed_params": []
     }
+  },
+  {
+    "tool": {
+      "name": "geocode_address",
+      "description": "入力された住所や地名（例: 東京都新宿区西新宿2-8-1, 東京タワーなど）から、緯度(lat)と経度(lon)を取得します。get_multi_api ツールや plateau_space_id ツールを使用する際に、ユーザーから緯度経度ではなく住所のみを与えられた場合は、まずこのツールで緯度経度を取得してください。（内部的に国土地理院のジオコーディングAPIを使用しています）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "緯度経度に変換したい住所やランドマーク名。例: 愛知県名古屋市中区上前津１丁目"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      }
+    },
+    "spec": {
+      "tool_name": "geocode_address",
+      "target_api": null,
+      "allowed_params": []
+    }
   }
 ];
 
@@ -192,8 +215,8 @@ export const TOOLS: any[] = toolsJson.map((p: any) => p.tool);
 export const API_SPECS: { [key: string]: ApiSpec } = {};
 
 for (const p of toolsJson) {
-    API_SPECS[p.spec.tool_name] = {
-        ...p.spec,
-        allowed_params: new Set(p.spec.allowed_params)
-    };
+  API_SPECS[p.spec.tool_name] = {
+    ...p.spec,
+    allowed_params: new Set(p.spec.allowed_params)
+  };
 }

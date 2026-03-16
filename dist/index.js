@@ -8,6 +8,7 @@ const index_1 = require("./tools/index");
 const space_id_calculaton_1 = require("./utils/space_id_calculaton");
 const payload_1 = require("./utils/payload");
 const handler_1 = require("./request_processor/handler");
+const geocoder_1 = require("./utils/geocoder");
 const server = new index_js_1.Server({
     name: "mlit-geospatial-mcp-ts",
     version: "0.1.0",
@@ -42,6 +43,30 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
                 {
                     type: "text",
                     text: JSON.stringify(result, null, 2)
+                }
+            ]
+        };
+    }
+    if (name === "geocode_address") {
+        const address = String(args.address || "");
+        if (!address) {
+            return {
+                content: [{ type: "text", text: JSON.stringify({ error: "Address is required" }) }],
+                isError: true
+            };
+        }
+        const [lon, lat] = await (0, geocoder_1.getLatlon)(address);
+        if (lon === null || lat === null) {
+            return {
+                content: [{ type: "text", text: JSON.stringify({ error: "Could not geocode the provided address." }) }],
+                isError: true
+            };
+        }
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: JSON.stringify({ address, lat, lon }, null, 2)
                 }
             ]
         };
