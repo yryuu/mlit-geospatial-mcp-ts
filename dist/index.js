@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const index_js_1 = require("@modelcontextprotocol/sdk/server/index.js");
@@ -58,7 +59,8 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
                 type: "text",
                 text: JSON.stringify(result, null, 2)
             }
-        ]
+        ],
+        isError: result.status === "error"
     };
 });
 async function main() {
